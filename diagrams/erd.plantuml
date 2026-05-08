@@ -1,0 +1,128 @@
+@startuml Friendly_Cars_ERD
+' Friendly Cars Dealership - Information Engineering ERD (Crow's Foot)
+' Generated to match assets/sql/01_schema.sql exactly
+' Render: plantuml erd.plantuml  ->  erd.png
+'         plantuml -tsvg erd.plantuml  ->  erd.svg
+
+!theme plain
+hide circle
+skinparam linetype ortho
+skinparam roundcorner 8
+skinparam classBackgroundColor #FAFAFA
+skinparam classBorderColor #333333
+skinparam classFontStyle bold
+
+title Friendly Cars Dealership — Entity Relationship Diagram\n(BCNF, Phase 5)
+
+entity "Customer" as Customer {
+  * **customerID** : INT <<PK>>
+  --
+  * customerName : VARCHAR(100)
+    customerAddress : VARCHAR(200)
+    customerPhone : VARCHAR(20)
+    customerEmail : VARCHAR(100)
+}
+
+entity "Salesperson" as Salesperson {
+  * **salespersonID** : INT <<PK>>
+  --
+  * salespersonName : VARCHAR(100)
+  * commissionRate : DECIMAL(5,2)
+}
+
+entity "Vehicle" as Vehicle {
+  * **vehicleID** : INT <<PK>>
+  --
+  * VIN : VARCHAR(50) <<UQ>>
+    make : VARCHAR(50)
+    model : VARCHAR(50)
+    year : INT
+    color : VARCHAR(30)
+    mileage : INT
+  * availabilityStatus : VARCHAR(30)
+    deliveryDate : DATE
+    vehicleType : VARCHAR(50)
+    listPrice : DECIMAL(10,2)
+    licensePlateNumber : VARCHAR(20)
+}
+
+entity "Sale" as Sale {
+  * **receiptNumber** : INT <<PK>>
+  --
+  * purchaseDate : DATE
+  * purchasePrice : DECIMAL(10,2)
+  * saleStatus : VARCHAR(30)
+    commissionAmount : DECIMAL(10,2)
+    downPayment : DECIMAL(10,2)
+    transactionDate : DATE
+  * //customerID// : INT <<FK>>
+  * //salespersonID// : INT <<FK>>
+  * //vehicleID// : INT <<FK, UQ>>
+}
+
+entity "Financing" as Financing {
+  * **financingID** : INT <<PK>>
+  --
+  * financingAmount : DECIMAL(10,2)
+  * approvalStatus : VARCHAR(30)
+    monthlyPayment : DECIMAL(10,2)
+    loanTerm : INT
+    interestRate : DECIMAL(5,2)
+  * //receiptNumber// : INT <<FK, UQ>>
+}
+
+entity "TradeIn" as TradeIn {
+  * **tradeInID** : INT <<PK>>
+  --
+    tradeInValue : DECIMAL(10,2)
+    mileage : INT
+    make : VARCHAR(50)
+    model : VARCHAR(50)
+    year : INT
+    VIN : VARCHAR(50)
+    vehicleCondition : VARCHAR(50)
+  * //receiptNumber// : INT <<FK, UQ>>
+}
+
+entity "Survey" as Survey {
+  * **surveyID** : INT <<PK>>
+  --
+  * customerRating : INT
+    dateSent : DATE
+    //customerID// : INT <<FK>>
+  * //receiptNumber// : INT <<FK, UQ>>
+}
+
+' Relationships (crow's foot)
+' Customer (1) ---- (M) Sale
+Customer ||--o{ Sale : "places"
+
+' Salesperson (1) ---- (M) Sale
+Salesperson ||--o{ Sale : "handles"
+
+' Vehicle (1) ---- (0..1) Sale  [Vehicle.vehicleID is UNIQUE in Sale → 1:1 max]
+Vehicle ||--o| Sale : "is sold via"
+
+' Sale (1) ---- (0..1) Financing  [receiptNumber UNIQUE FK → 1:1 max]
+Sale ||--o| Financing : "may be financed by"
+
+' Sale (1) ---- (0..1) TradeIn
+Sale ||--o| TradeIn : "may include"
+
+' Sale (1) ---- (0..1) Survey
+Sale ||--o| Survey : "generates"
+
+' Customer (1) ---- (M) Survey  [optional secondary link]
+Customer ||--o{ Survey : "completes"
+
+legend right
+  | Symbol | Meaning |
+  |  ||  | exactly one |
+  |  o|  | zero or one |
+  |  o{  | zero or many |
+  | **bold** | Primary Key |
+  | //italic// | Foreign Key |
+  | <<UQ>> | Unique Constraint |
+endlegend
+
+@enduml

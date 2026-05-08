@@ -1,0 +1,96 @@
+// Friendly Cars Dealership - DBML for dbdiagram.io
+// Paste at https://dbdiagram.io/d - renders pretty ERD with FK arrows
+
+Project friendly_cars {
+  database_type: 'MariaDB'
+  Note: 'CIS-373 Group #6 - Friendly Cars Dealership. BCNF normalized. Audit-fixed.'
+}
+
+Table Customer {
+  customerID       int      [pk]
+  customerName     varchar(100) [not null]
+  customerAddress  varchar(200)
+  customerPhone    varchar(20)
+  customerEmail    varchar(100)
+}
+
+Table Salesperson {
+  salespersonID    int      [pk]
+  salespersonName  varchar(100) [not null]
+  commissionRate   decimal(5,2) [not null, note: 'Percent, e.g. 8.50 = 8.5%']
+}
+
+Table Vehicle {
+  vehicleID           int      [pk]
+  VIN                 varchar(50)  [unique, not null]
+  make                varchar(50)
+  model               varchar(50)
+  year                int
+  color               varchar(30)
+  mileage             int
+  availabilityStatus  varchar(30)  [not null, default: 'Available', note: 'Available | Sold | Reserved']
+  deliveryDate        date
+  vehicleType         varchar(50)
+  listPrice           decimal(10,2)
+  licensePlateNumber  varchar(20)
+}
+
+Table Sale {
+  receiptNumber     int      [pk]
+  purchaseDate      date     [not null]
+  purchasePrice     decimal(10,2) [not null]
+  saleStatus        varchar(30)   [not null, default: 'Pending']
+  commissionAmount  decimal(10,2) [default: 0, note: 'Auto-set by trg_sale_before_insert']
+  downPayment       decimal(10,2) [default: 0]
+  transactionDate   date
+  customerID        int      [not null, ref: > Customer.customerID]
+  salespersonID     int      [not null, ref: > Salesperson.salespersonID]
+  vehicleID         int      [not null, unique, ref: - Vehicle.vehicleID, note: 'UNIQUE enforces 1:1']
+}
+
+Table Financing {
+  financingID       int      [pk, increment]
+  financingAmount   decimal(10,2) [not null]
+  approvalStatus    varchar(30)   [not null, default: 'Pending']
+  monthlyPayment    decimal(10,2)
+  loanTerm          int
+  interestRate      decimal(5,2)
+  receiptNumber     int      [not null, unique, ref: - Sale.receiptNumber, note: 'UNIQUE enforces 1:1 (audit fix #1)']
+}
+
+Table TradeIn {
+  tradeInID         int      [pk, increment]
+  tradeInValue      decimal(10,2)
+  mileage           int
+  make              varchar(50)
+  model             varchar(50)
+  year              int
+  VIN               varchar(50)
+  vehicleCondition  varchar(50)  [note: 'Renamed from condition - audit fix #9']
+  receiptNumber     int      [not null, unique, ref: - Sale.receiptNumber]
+}
+
+Table Survey {
+  surveyID         int      [pk]
+  customerRating   int      [not null, note: '1-5 scale enforced by CHECK + trigger']
+  dateSent         date
+  customerID       int      [ref: > Customer.customerID]
+  receiptNumber    int      [not null, unique, ref: - Sale.receiptNumber]
+}
+
+// Table groups for cleaner layout
+TableGroup CoreEntities {
+  Customer
+  Salesperson
+  Vehicle
+}
+
+TableGroup Transaction {
+  Sale
+}
+
+TableGroup OptionalAttachments {
+  Financing
+  TradeIn
+  Survey
+}

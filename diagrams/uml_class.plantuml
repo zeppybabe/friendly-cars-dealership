@@ -1,0 +1,132 @@
+@startuml Friendly_Cars_UML_Class
+' Friendly Cars Dealership - UML Class Diagram (Phase 4 Logical Design)
+' Render: plantuml uml_class.plantuml  ->  uml_class.png
+
+!theme plain
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #2C3E50
+skinparam classBorderThickness 1
+skinparam classFontStyle bold
+skinparam classAttributeFontSize 11
+skinparam linetype ortho
+
+title Friendly Cars Dealership — UML Class Diagram (Phase 4)\nPK = Primary Key, FK = Foreign Key, UQ = Unique
+
+class Customer {
+  + {static} <<PK>> customerID : INT
+  --
+  + customerName : VARCHAR(100)
+  + customerAddress : VARCHAR(200)
+  + customerPhone : VARCHAR(20)
+  + customerEmail : VARCHAR(100)
+  --
+  + getActivePurchases() : List<Sale>
+  + getSurveyHistory() : List<Survey>
+}
+
+class Salesperson {
+  + {static} <<PK>> salespersonID : INT
+  --
+  + salespersonName : VARCHAR(100)
+  + commissionRate : DECIMAL(5,2)
+  --
+  + computeMonthlyCommission() : DECIMAL
+  + getActiveSales() : List<Sale>
+}
+
+class Vehicle {
+  + {static} <<PK>> vehicleID : INT
+  + <<UQ>> VIN : VARCHAR(50)
+  --
+  + make : VARCHAR(50)
+  + model : VARCHAR(50)
+  + year : INT
+  + color : VARCHAR(30)
+  + mileage : INT
+  + availabilityStatus : VARCHAR(30)
+  + deliveryDate : DATE
+  + vehicleType : VARCHAR(50)
+  + listPrice : DECIMAL(10,2)
+  + licensePlateNumber : VARCHAR(20)
+  --
+  + markAsSold() : void  <<trigger>>
+  + isAvailable() : BOOLEAN
+}
+
+class Sale {
+  + {static} <<PK>> receiptNumber : INT
+  --
+  + purchaseDate : DATE
+  + purchasePrice : DECIMAL(10,2)
+  + saleStatus : VARCHAR(30)
+  + commissionAmount : DECIMAL(10,2)
+  + downPayment : DECIMAL(10,2)
+  + transactionDate : DATE
+  + <<FK>> customerID : INT
+  + <<FK>> salespersonID : INT
+  + <<FK, UQ>> vehicleID : INT
+  --
+  + autoComputeCommission() : DECIMAL  <<trigger>>
+  + validateVehicleAvailable() : BOOLEAN  <<trigger>>
+}
+
+class Financing {
+  + {static} <<PK>> financingID : INT
+  --
+  + financingAmount : DECIMAL(10,2)
+  + approvalStatus : VARCHAR(30)
+  + monthlyPayment : DECIMAL(10,2)
+  + loanTerm : INT
+  + interestRate : DECIMAL(5,2)
+  + <<FK, UQ>> receiptNumber : INT
+  --
+  + capAmountAtPurchasePrice() : void  <<trigger>>
+}
+
+class TradeIn {
+  + {static} <<PK>> tradeInID : INT
+  --
+  + tradeInValue : DECIMAL(10,2)
+  + mileage : INT
+  + make : VARCHAR(50)
+  + model : VARCHAR(50)
+  + year : INT
+  + VIN : VARCHAR(50)
+  + vehicleCondition : VARCHAR(50)
+  + <<FK, UQ>> receiptNumber : INT
+}
+
+class Survey {
+  + {static} <<PK>> surveyID : INT
+  --
+  + customerRating : INT
+  + dateSent : DATE
+  + <<FK>> customerID : INT
+  + <<FK, UQ>> receiptNumber : INT
+  --
+  + requireCompletedSale() : BOOLEAN  <<trigger>>
+}
+
+' Multiplicities
+Customer "1" --> "0..*" Sale : places
+Salesperson "1" --> "0..*" Sale : handles
+Vehicle "1" --> "0..1" Sale : is sold via
+Sale "1" --> "0..1" Financing : funded by
+Sale "1" --> "0..1" TradeIn : reduced by
+Sale "1" --> "0..1" Survey : evaluated by
+Customer "1" --> "0..*" Survey : completes
+
+note bottom of Sale
+  Phase 7 trigger trg_sale_before_insert:
+   • Blocks insert if Vehicle.availabilityStatus != 'Available'
+   • Auto-computes commissionAmount
+     = purchasePrice × (commissionRate / 100)
+end note
+
+note bottom of Financing
+  Phase 7 trigger trg_financing_before_insert:
+   • Blocks if financingAmount > parent Sale.purchasePrice
+   • Validates 0 ≤ interestRate ≤ 25
+end note
+
+@enduml

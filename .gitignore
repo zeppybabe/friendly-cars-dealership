@@ -1,2 +1,48 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
 *.log
-.env*
+
+# Local environment (rule #13 — credentials never tracked)
+.env
+.env.*
+.env.local
+.env.*.local
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# AntCrate / Claude internals — kept on disk for maintenance,
+# NEVER tracked or pushed to the public remote. The public repo holds
+# only the product (sql, scripts, diagrams, docs, README).
+.antcrate/
+.claude/
+.githooks/
+docs/diagrams/
+
+# Internal-only markdown (planning, audit, working memory)
+/CLAUDE.md
+/AGENTS.md
+/state.md
+/ledger.md
+/SKILL.md
+/composes.md
+/stack.md
+/AUDIT_FIX_MAP.md
+/DIAGRAM_GUIDE.md
+/PHASE_ALIGNMENT.md
+
+# Raw skill/asset bundles
+*.skill
+*.zip
+
+# MariaDB demo artifacts (regenerated on each run)
+/tmp/friendly_cars*.dump
+
+# Render output (diagrams generated from .plantuml/.dbml/.mmd sources)
+*.plantuml.png
+*.plantuml.svg
