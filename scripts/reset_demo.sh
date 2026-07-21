@@ -5,9 +5,12 @@
 # ============================================================
 set -euo pipefail
 
-DB_NAME="friendly_cars"
-SQL_DIR="$(cd "$(dirname "$0")/../sql" && pwd)"
+# shellcheck source=lib_db.sh
+source "$(dirname "$0")/lib_db.sh"
 
-echo "==> Resetting database '${DB_NAME}'..."
-sudo mariadb -D "${DB_NAME}" < "${SQL_DIR}/00_reset.sql"
+fcd_ensure_server
+
+echo "==> Resetting database '${FCD_DB}' (${FCD_MODE} mode)..."
+db -e "CREATE DATABASE IF NOT EXISTS ${FCD_DB} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+db -D "${FCD_DB}" < "${FCD_SQL_DIR}/00_reset.sql"
 echo "    Done. Database is clean."

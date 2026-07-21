@@ -126,6 +126,23 @@ JOIN Vehicle     v  ON s.vehicleID     = v.vehicleID;
 --   reconciliation explicitly so accounting can audit each deal.
 --   LEFT JOIN + COALESCE is required because Financing and TradeIn
 --   are optional; an INNER JOIN would silently drop cash sales.
+--
+-- READING THE OUTPUT (what the demo shows):
+--   The five Phase 6 Step 6.6 seed sales (401-405) each come back with
+--   Balance_Discrepancy = -tradeInValue: -5000.00, -3500.00, -7000.00,
+--   -9000.00, -4000.00. That is not a bug in the view — it is the
+--   finding the view was added to produce. Those rows were booked with
+--   downPayment + financingAmount already equal to purchasePrice, and
+--   then a trade-in was allowed on top, so the trade-in allowance is
+--   counted twice: once inside the financed amount and once on its own.
+--   In a real dealership that is the classic revenue-inflation error,
+--   and before Audit Fix #7 nothing in the schema could detect it.
+--
+--   Sale 501 (booked through the Phase 7 triggers: 6000 down + 22000
+--   financed + no trade-in = 28000) reconciles to exactly 0.00, which
+--   is the control case proving the arithmetic is right. Sale 502 is a
+--   Pending deal with no financing row yet, so its funding is short by
+--   the amount still to be financed.
 -- ============================================================
 
 CREATE OR REPLACE VIEW v_SaleFinancialReconciliation AS

@@ -21,6 +21,7 @@ SOURCE 05_triggers_business.sql;
 SOURCE 06_triggers_audit.sql;
 SOURCE 07_views.sql;
 SOURCE 08_queries.sql;
+SOURCE 08b_audit_trail_tests.sql;
 SOURCE 10_fragmentation.sql;
 -- Note: 09a/09b/09c are the Phase 9 ORM track and run against a
 -- separate database (phase9_friendly_cars). Use run_phase9_demo.sh.

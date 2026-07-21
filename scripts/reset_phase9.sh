@@ -5,11 +5,14 @@
 # ============================================================
 set -euo pipefail
 
-DB_NAME="phase9_friendly_cars"
+# shellcheck source=lib_db.sh
+source "$(dirname "$0")/lib_db.sh"
 
-echo "==> Resetting database '${DB_NAME}'..."
-sudo mariadb -e "CREATE DATABASE IF NOT EXISTS ${DB_NAME} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-sudo mariadb -D "${DB_NAME}" -e "
+fcd_ensure_server
+
+echo "==> Resetting database '${FCD_DB9}' (${FCD_MODE} mode)..."
+db -e "CREATE DATABASE IF NOT EXISTS ${FCD_DB9} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+db -D "${FCD_DB9}" -e "
     DROP TABLE IF EXISTS Survey;
     DROP TABLE IF EXISTS TradeIn;
     DROP TABLE IF EXISTS Financing;

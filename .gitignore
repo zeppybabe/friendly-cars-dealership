@@ -46,3 +46,7 @@ docs/diagrams/
 # Render output (diagrams generated from .plantuml/.dbml/.mmd sources)
 *.plantuml.png
 *.plantuml.svg
+
+# Project-local MariaDB instance (datadir, socket, logs, verify log).
+# Local mode runs the server out of here; never tracked.
+.localdb/
