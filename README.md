@@ -8,6 +8,10 @@ fragmentation pass.
 There is no application code. The whole project runs from `mariadb` CLI
 plus a few bash runners.
 
+Here is the YouTube video Link
+
+[Friendly Cars Script Demo](https://www.youtube.com/watch?v=JSCCIT335tA)
+
 ## Prerequisites
 
 Either one of:
